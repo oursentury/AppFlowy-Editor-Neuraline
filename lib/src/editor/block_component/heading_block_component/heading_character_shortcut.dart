@@ -47,9 +47,7 @@ CharacterShortcutEvent insertNewLineAfterHeading = CharacterShortcutEvent(
   character: '\n',
   handler: (editorState) async {
     final selection = editorState.selection;
-    if (selection == null ||
-        !selection.isCollapsed ||
-        selection.startIndex != 0) {
+    if (selection == null || !selection.isCollapsed) {
       return false;
     }
     final node = editorState.getNodeAtPath(selection.end.path);
@@ -57,9 +55,25 @@ CharacterShortcutEvent insertNewLineAfterHeading = CharacterShortcutEvent(
       return false;
     }
     final transaction = editorState.transaction;
-    transaction.insertNode(selection.start.path, paragraphNode());
+    final delta = node.delta;
+    final position = selection.start;
+
+    // If text after cursor, delete it from heading and create paragraph with it
+    if (delta != null && position.offset < delta.length) {
+      final slicedDelta = delta.slice(position.offset);
+      transaction.deleteText(
+          node, position.offset, delta.length - position.offset);
+
+      // Insert paragraph with remaining text below
+      final newParagraph = paragraphNode(delta: slicedDelta);
+      transaction.insertNode(position.path.next, newParagraph);
+    } else {
+      // Just insert empty paragraph below
+      transaction.insertNode(position.path.next, paragraphNode());
+    }
+
     transaction.afterSelection = Selection.collapsed(
-      Position(path: selection.start.path.next, offset: 0),
+      Position(path: position.path.next, offset: 0),
     );
     await editorState.apply(transaction);
 

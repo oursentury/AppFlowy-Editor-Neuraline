@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:appflowy_editor/appflowy_editor.dart';
+import 'package:appflowy_editor/src/editor/block_component/table_block_component/table_cell_block_component.dart';
 
 /// Backspace key event.
 ///
@@ -15,6 +16,82 @@ final CommandShortcutEvent backspaceCommand = CommandShortcutEvent(
   command: 'backspace, shift+backspace',
   handler: _backspaceCommandHandler,
 );
+
+/// Neuraline: Delete table when Delete key is pressed in empty first cell
+final CommandShortcutEvent neuralineDeleteTableCommand = CommandShortcutEvent(
+  key: 'neuraline_delete_table',
+  getDescription: () => 'Delete table',
+  command: 'delete',
+  handler: _neuralineDeleteTableHandler,
+);
+
+KeyEventResult _neuralineDeleteTableHandler(editorState) {
+  final selection = editorState.selection;
+  if (selection == null || !selection.isCollapsed) {
+    return KeyEventResult.ignored;
+  }
+
+  final position = selection.start;
+
+  // Get node
+  Node? node = editorState.getNodeAtPath(position.path);
+  if (node == null) {
+    // Try previous path
+    node = editorState.getNodeAtPath(position.path.previous);
+  }
+  if (node == null) {
+    return KeyEventResult.ignored;
+  }
+
+  // Check if we're at the start of a table cell
+  AppFlowyEditorLog.editor.debug(
+      'Neuraline delete table: node type = ${node.type}, offset = ${position.offset}');
+
+  if (node.type != TableCellBlockKeys.type) {
+    return KeyEventResult.ignored;
+  }
+
+  // Must be at start of cell AND cell must be empty
+  if (position.offset != 0) {
+    return KeyEventResult.ignored;
+  }
+
+  // Check if cell is empty (no text content)
+  final cellDelta = node.delta;
+  if (cellDelta != null && cellDelta.isNotEmpty) {
+    return KeyEventResult.ignored;
+  }
+
+  // Also check if cell has children (would indicate nested content)
+  if (node.children.isNotEmpty) {
+    return KeyEventResult.ignored;
+  }
+
+  final tableNode = node.findParent((n) => n.type == TableBlockKeys.type);
+  if (tableNode == null) {
+    return KeyEventResult.ignored;
+  }
+
+  // Check if this is the first cell (row 0, col 0)
+  final rowPos = node.attributes[TableCellBlockKeys.rowPosition];
+  final colPos = node.attributes[TableCellBlockKeys.colPosition];
+  AppFlowyEditorLog.editor
+      .debug('Neuraline delete table: rowPos = $rowPos, colPos = $colPos');
+
+  if (rowPos == 0 && colPos == 0) {
+    AppFlowyEditorLog.editor.debug('Neuraline delete table: deleting table');
+    final transaction = editorState.transaction
+      ..insertNode(tableNode.path, paragraphNode())
+      ..deleteNode(tableNode)
+      ..afterSelection = Selection.collapsed(
+        Position(path: tableNode.path, offset: 0),
+      );
+    editorState.apply(transaction);
+    return KeyEventResult.handled;
+  }
+
+  return KeyEventResult.ignored;
+}
 
 CommandShortcutEventHandler _backspaceCommandHandler = (editorState) {
   final selection = editorState.selection;
@@ -92,8 +169,37 @@ CommandShortcutEventHandler _backspaceInCollapsedSelection = (editorState) {
       // If the deletion crosses columns and starts from the beginning position
       // skip the node deletion process
       // otherwise it will cause an error in table rendering.
+      AppFlowyEditorLog.editor.debug(
+          'Checking cell backspace: parent=${node.parent?.type}, offset=$position.offset, delta=${node.delta}');
+
       if (node.parent?.type == TableCellBlockKeys.type &&
           position.offset == 0) {
+        AppFlowyEditorLog.editor
+            .debug('In table cell at start - evaluating delete');
+        final rowPos = node.attributes[TableCellBlockKeys.rowPosition];
+        final colPos = node.attributes[TableCellBlockKeys.colPosition];
+
+        // Check cell content via toPlainText()
+        final cellText = node.delta?.toPlainText() ?? '';
+        AppFlowyEditorLog.editor.debug(
+            'Backspace in cell: row=$rowPos, col=$colPos, text="$cellText"');
+
+        // NEURALINE: If first cell is empty, delete the entire table
+        if (rowPos == 0 && colPos == 0 && cellText.isEmpty) {
+          AppFlowyEditorLog.editor.debug('Deleting table from first cell!');
+          final tableNode =
+              node.findParent((n) => n.type == TableBlockKeys.type);
+          if (tableNode != null) {
+            transaction
+              ..insertNode(tableNode.path, paragraphNode())
+              ..deleteNode(tableNode)
+              ..afterSelection = Selection.collapsed(
+                Position(path: tableNode.path, offset: 0),
+              );
+            editorState.apply(transaction);
+            return KeyEventResult.handled;
+          }
+        }
         return KeyEventResult.handled;
       }
 

@@ -13,6 +13,11 @@ Future<void> onInsert(
 
   final textInserted = insertion.textInserted;
 
+  // Debug: log what character was inserted
+  if (textInserted == '\n') {
+    AppFlowyEditorLog.input.debug('NEWLINE detected via IME!');
+  }
+
   /// On mobile devices, the "/" is context-sensitive,which means it can't be
   /// recognized as a standalone character. This requires special handling.
   final isMobileSlash =

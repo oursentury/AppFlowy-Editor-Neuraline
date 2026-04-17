@@ -1204,7 +1204,7 @@ class AppFlowyEditorLocalizations {
   /// `Enter a / to insert a block, or start typing`
   String get slashPlaceHolder {
     return Intl.message(
-      'Enter a / to insert a block, or start typing',
+      'Type .h1 to insert a header block, or start typing',
       name: 'slashPlaceHolder',
       desc: '',
       args: [],

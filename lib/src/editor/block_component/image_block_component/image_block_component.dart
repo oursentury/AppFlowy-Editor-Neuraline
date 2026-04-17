@@ -1,32 +1,17 @@
 import 'package:appflowy_editor/appflowy_editor.dart';
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+
+const String kNeuralinePickImage = 'NEURALINE_PICK_IMAGE';
 
 class ImageBlockKeys {
   const ImageBlockKeys._();
 
   static const String type = 'image';
-
-  /// The align data of a image block.
-  ///
-  /// The value is a String.
-  /// left, center, right
-  static const String align = 'align';
-
-  /// The image src of a image block.
-  ///
-  /// The value is a String.
-  /// It can be a url or a base64 string(web).
   static const String url = 'url';
-
-  /// The height of a image block.
-  ///
-  /// The value is a double.
+  static const String align = 'align';
   static const String width = 'width';
-
-  /// The width of a image block.
-  ///
-  /// The value is a double.
   static const String height = 'height';
 }
 
@@ -41,8 +26,8 @@ Node imageNode({
     attributes: {
       ImageBlockKeys.url: url,
       ImageBlockKeys.align: align,
-      ImageBlockKeys.height: height,
-      ImageBlockKeys.width: width,
+      if (height != null) ImageBlockKeys.height: height,
+      if (width != null) ImageBlockKeys.width: width,
     },
   );
 }
@@ -102,7 +87,10 @@ class ImageBlockComponentWidget extends BlockComponentStatefulWidget {
     super.configuration = const BlockComponentConfiguration(),
     this.showMenu = false,
     this.menuBuilder,
+    this.editorState,
   });
+
+  final EditorState? editorState;
 
   /// Whether to show the menu of this block component.
   final bool showMenu;
@@ -126,7 +114,12 @@ class ImageBlockComponentWidgetState extends State<ImageBlockComponentWidget>
 
   RenderBox? get _renderBox => context.findRenderObject() as RenderBox?;
 
-  late final editorState = Provider.of<EditorState>(context, listen: false);
+  EditorState get editorState {
+    if (widget.editorState != null) {
+      return widget.editorState!;
+    }
+    return Provider.of<EditorState>(context, listen: false);
+  }
 
   final showActionsNotifier = ValueNotifier<bool>(false);
 
@@ -144,6 +137,11 @@ class ImageBlockComponentWidgetState extends State<ImageBlockComponentWidget>
     final node = widget.node;
     final attributes = node.attributes;
     final src = attributes[ImageBlockKeys.url];
+
+    // Handle neuraline image picker trigger
+    if (src == kNeuralinePickImage) {
+      return _buildImagePicker(context, node);
+    }
 
     final alignment = AlignmentExtension.fromString(
       attributes[ImageBlockKeys.align] ?? 'center',
@@ -303,6 +301,38 @@ class ImageBlockComponentWidgetState extends State<ImageBlockComponentWidget>
     bool shiftWithBaseOffset = false,
   }) =>
       _renderBox!.localToGlobal(offset);
+  Widget _buildImagePicker(BuildContext context, Node node) {
+    return Container(
+      height: 60,
+      margin: const EdgeInsets.all(10.0),
+      decoration: BoxDecoration(
+        border: Border.all(color: Colors.grey),
+        borderRadius: BorderRadius.circular(12.0),
+      ),
+      child: Center(
+        child: TextButton.icon(
+          onPressed: () async {
+            final result = await FilePicker.platform.pickFiles(
+              type: FileType.image,
+              allowMultiple: false,
+            );
+            if (result != null && result.files.isNotEmpty) {
+              final path = result.files.first.path;
+              if (path != null) {
+                final transaction = editorState.transaction
+                  ..updateNode(node, {
+                    ImageBlockKeys.url: path,
+                  });
+                await editorState.apply(transaction);
+              }
+            }
+          },
+          icon: const Icon(Icons.add_photo_alternate),
+          label: const Text('Select Image'),
+        ),
+      ),
+    );
+  }
 }
 
 extension AlignmentExtension on Alignment {

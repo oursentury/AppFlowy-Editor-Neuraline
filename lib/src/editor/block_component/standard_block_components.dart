@@ -1,8 +1,76 @@
 import 'package:appflowy_editor/appflowy_editor.dart';
 import 'package:appflowy_editor/src/editor/block_component/heading_block_component/heading_command_shortcut.dart';
 import 'package:appflowy_editor/src/editor/util/platform_extension.dart';
+
+/// Neuraline: Helper for table newline behavior
+import 'package:appflowy_editor/src/editor/editor_component/service/shortcuts/command/backspace_command.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+
+/// Neuraline: Insert new paragraph on Enter (instead of same block type)
+final CharacterShortcutEvent neuralineInsertNewParagraph =
+    CharacterShortcutEvent(
+  key: 'neuraline_insert_paragraph',
+  character: '\n',
+  handler: (editorState) async {
+    final selection = editorState.selection;
+    if (selection == null || !selection.isCollapsed) {
+      return false;
+    }
+
+    final node = editorState.getNodeAtPath(selection.end.path);
+    if (node == null) {
+      return false;
+    }
+
+    // Only intercept if in a block type that normally preserves type
+    final preserveTypeBlocks = [
+      HeadingBlockKeys.type,
+      QuoteBlockKeys.type,
+      BulletedListBlockKeys.type,
+      NumberedListBlockKeys.type,
+    ];
+
+    if (!preserveTypeBlocks.contains(node.type)) {
+      return false;
+    }
+
+    final transaction = editorState.transaction;
+    final delta = node.delta;
+    final position = selection.start;
+
+    // Delete text after cursor in current node
+    if (delta != null && position.offset < delta.length) {
+      transaction.deleteText(
+        node,
+        position.offset,
+        delta.length - position.offset,
+      );
+    }
+
+    // Delete children if any
+    if (node.children.isNotEmpty) {
+      transaction.deleteNodes(node.children);
+    }
+
+    // Get remaining content for new paragraph
+    final slicedDelta = delta == null ? Delta() : delta.slice(position.offset);
+
+    // Insert new paragraph with remaining content
+    final newNode = paragraphNode(
+      delta: slicedDelta,
+    );
+    transaction.insertNode(
+      position.path.next,
+      newNode,
+    );
+    transaction.afterSelection = Selection.collapsed(
+      Position(path: position.path.next, offset: 0),
+    );
+    await editorState.apply(transaction);
+    return true;
+  },
+);
 
 const standardBlockComponentConfiguration = BlockComponentConfiguration();
 
@@ -56,7 +124,56 @@ final Map<String, BlockComponentBuilder> standardBlockComponentBuilderMap = {
   TableCellBlockKeys.type: TableCellBlockComponentBuilder(),
 };
 
+// Neuraline: Custom character shortcuts (with markdown, without slash command)
+final List<CharacterShortcutEvent> neuralineCharacterShortcutEvents = [
+  // Neuraline: always create paragraph on enter
+  neuralineInsertNewParagraph,
+
+  // '\n'
+  insertNewLineAfterBulletedList,
+  insertNewLineAfterTodoList,
+  insertNewLineAfterNumberedList,
+  insertNewLineAfterHeading,
+  insertNewLine,
+
+  // bulleted list
+  formatAsteriskToBulletedList,
+  formatMinusToBulletedList,
+
+  // numbered list
+  formatNumberToNumberedList,
+
+  // quote
+  formatDoubleQuoteToQuote,
+
+  // heading
+  formatSignToHeading,
+
+  // checkbox
+  formatEmptyBracketsToUncheckedBox,
+  formatHyphenEmptyBracketsToUncheckedBox,
+  formatFilledBracketsToCheckedBox,
+  formatHyphenFilledBracketsToCheckedBox,
+
+  // divider
+  convertMinusesToDivider,
+  convertStarsToDivider,
+  convertUnderscoreToDivider,
+
+  // markdown syntax
+  ...markdownSyntaxShortcutEvents,
+
+  // convert => to arrow
+  formatGreaterEqual,
+
+  // Neuraline macro commands
+  buildNeuralineMacroEngine(),
+];
+
 final List<CharacterShortcutEvent> standardCharacterShortcutEvents = [
+  // Neuraline: always create paragraph on enter (even in headings) - RUNS FIRST
+  neuralineInsertNewParagraph,
+
   // '\n'
   insertNewLineAfterBulletedList,
   insertNewLineAfterTodoList,
@@ -110,6 +227,7 @@ final List<CommandShortcutEvent> standardCommandShortcutEvents = [
   convertToParagraphCommand,
   ...tableCommands,
   backspaceCommand,
+  neuralineDeleteTableCommand,
   deleteLeftWordCommand,
   deleteLeftSentenceCommand,
 

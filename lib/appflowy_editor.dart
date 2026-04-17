@@ -12,6 +12,7 @@ export 'src/editor/editor.dart';
 export 'src/editor/find_replace_menu/find_and_replace.dart';
 export 'src/editor/l10n/appflowy_editor_l10n.dart';
 export 'src/editor/selection_menu/selection_menu.dart';
+export 'src/editor/editor_component/service/shortcuts/character/neuraline_macro_engine.dart';
 // editor state
 export 'src/editor_state.dart';
 // history
