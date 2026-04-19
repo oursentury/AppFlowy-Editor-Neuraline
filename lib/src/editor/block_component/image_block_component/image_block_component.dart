@@ -326,7 +326,11 @@ class ImageBlockComponentWidgetState extends State<ImageBlockComponentWidget>
               }
             }
           },
+<<<<<<< HEAD
           icon: SDGAIconsSolid.imageAdd01,
+=======
+          icon: SDGAIconsBulk.image01,
+>>>>>>> 85b49114dab9e2dc2b4be4d79f546c6e2de51471
           child: const Text('Select Image'),
         ),
       ),
