@@ -45,14 +45,18 @@ class AppFlowyEditor extends StatefulWidget {
     this.disableScrollService = false,
     this.disableAutoScroll = false,
     this.autoScrollEdgeOffset = appFlowyEditorAutoScrollEdgeOffset,
-    this.documentRules = const [],
+    List<DocumentRule>? documentRules,
     this.blockWrapper,
   })  : blockComponentBuilders =
             blockComponentBuilders ?? standardBlockComponentBuilderMap,
         characterShortcutEvents =
             characterShortcutEvents ?? standardCharacterShortcutEvents,
         commandShortcutEvents =
-            commandShortcutEvents ?? standardCommandShortcutEvents;
+            commandShortcutEvents ?? standardCommandShortcutEvents,
+        documentRules = [
+          const AtLeastOneEditableNodeRule(),
+          ...?documentRules,
+        ];
 
   final EditorState editorState;
 

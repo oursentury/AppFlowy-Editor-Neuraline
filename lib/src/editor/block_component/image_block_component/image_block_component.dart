@@ -2,6 +2,8 @@ import 'package:appflowy_editor/appflowy_editor.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:sdga_icons/sdga_icons.dart';
+import 'package:hux/hux.dart';
 
 const String kNeuralinePickImage = 'NEURALINE_PICK_IMAGE';
 
@@ -305,12 +307,9 @@ class ImageBlockComponentWidgetState extends State<ImageBlockComponentWidget>
     return Container(
       height: 60,
       margin: const EdgeInsets.all(10.0),
-      decoration: BoxDecoration(
-        border: Border.all(color: Colors.grey),
-        borderRadius: BorderRadius.circular(12.0),
-      ),
       child: Center(
-        child: TextButton.icon(
+        child: HuxButton(
+          variant: .ghost,
           onPressed: () async {
             final result = await FilePicker.platform.pickFiles(
               type: FileType.image,
@@ -327,8 +326,8 @@ class ImageBlockComponentWidgetState extends State<ImageBlockComponentWidget>
               }
             }
           },
-          icon: const Icon(Icons.add_photo_alternate),
-          label: const Text('Select Image'),
+          icon: SDGAIconsSolid.imageAdd01,
+          child: const Text('Select Image'),
         ),
       ),
     );

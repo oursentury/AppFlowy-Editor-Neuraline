@@ -72,6 +72,47 @@ final CharacterShortcutEvent neuralineInsertNewParagraph =
   },
 );
 
+final CommandShortcutEvent neuralineInsertParagraphAfterBlockCommand =
+    CommandShortcutEvent(
+  key: 'neuraline_insert_paragraph_after_block',
+  getDescription: () => 'Insert paragraph after selected block',
+  command: 'enter',
+  handler: (editorState) {
+    final selection = editorState.selection;
+    if (selection == null) {
+      return KeyEventResult.ignored;
+    }
+
+    final isBlockSelection = editorState.selectionType == SelectionType.block;
+    final node = editorState.getNodeAtPath(selection.start.path);
+    if (node == null) {
+      return KeyEventResult.ignored;
+    }
+
+    final isNonTextBlockSelection =
+        selection.isCollapsed &&
+        node.delta == null &&
+        node.type != TableBlockKeys.type &&
+        node.type != TableCellBlockKeys.type;
+
+    if (!isBlockSelection && !isNonTextBlockSelection) {
+      return KeyEventResult.ignored;
+    }
+
+    final insertedPath = node.path.next;
+    final transaction = editorState.transaction
+      ..insertNode(insertedPath, paragraphNode())
+      ..afterSelection = Selection.collapsed(
+        Position(path: insertedPath, offset: 0),
+      )
+      ..customSelectionType = SelectionType.inline
+      ..selectionExtraInfo = {};
+
+    editorState.apply(transaction);
+    return KeyEventResult.handled;
+  },
+);
+
 const standardBlockComponentConfiguration = BlockComponentConfiguration();
 
 final Map<String, BlockComponentBuilder> standardBlockComponentBuilderMap = {
@@ -223,9 +264,12 @@ final List<CommandShortcutEvent> standardCommandShortcutEvents = [
   undoCommand,
   redoCommand,
 
+  // enter on selected non-text blocks
+  ...tableCommands,
+  neuralineInsertParagraphAfterBlockCommand,
+
   // backspace
   convertToParagraphCommand,
-  ...tableCommands,
   backspaceCommand,
   neuralineDeleteTableCommand,
   deleteLeftWordCommand,
