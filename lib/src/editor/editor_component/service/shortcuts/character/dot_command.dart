@@ -5,7 +5,7 @@ import 'package:appflowy_editor/src/editor/util/platform_extension.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
-const Set<String> _defaultSupportSlashMenuNodeTypes = {
+const Set<String> _defaultSupportDotMenuNodeTypes = {
   ParagraphBlockKeys.type,
   HeadingBlockKeys.type,
   TodoListBlockKeys.type,
@@ -14,16 +14,16 @@ const Set<String> _defaultSupportSlashMenuNodeTypes = {
   QuoteBlockKeys.type,
 };
 
-/// Show the slash menu
+/// Show the dot menu
 ///
 /// - support
 ///   - desktop
 ///   - web
 ///
-final CharacterShortcutEvent slashCommand = CharacterShortcutEvent(
-  key: 'show the slash menu',
-  character: '/',
-  handler: (editorState) async => await _showSlashMenu(
+final CharacterShortcutEvent dotCommand = CharacterShortcutEvent(
+  key: 'show the dot menu',
+  character: '.',
+  handler: (editorState) async => await _showDotMenu(
     editorState,
     standardSelectionMenuItems,
   ),
@@ -35,32 +35,32 @@ CharacterShortcutEvent customSlashCommand(
   bool deleteKeywordsByDefault = false,
   bool singleColumn = true,
   SelectionMenuStyle style = SelectionMenuStyle.light,
-  Set<String> supportSlashMenuNodeTypes = _defaultSupportSlashMenuNodeTypes,
+  Set<String> supportDotMenuNodeTypes = _defaultSupportDotMenuNodeTypes,
 }) {
   return CharacterShortcutEvent(
-    key: 'show the slash menu',
-    character: '/',
-    handler: (editorState) => _showSlashMenu(
+    key: 'show the dot menu',
+    character: '.',
+    handler: (editorState) => _showDotMenu(
       editorState,
       items,
-      shouldInsertSlash: shouldInsertSlash,
+      shouldInsertDot: shouldInsertSlash,
       deleteKeywordsByDefault: deleteKeywordsByDefault,
       singleColumn: singleColumn,
       style: style,
-      supportSlashMenuNodeTypes: supportSlashMenuNodeTypes,
+      supportDotMenuNodeTypes: supportDotMenuNodeTypes,
     ),
   );
 }
 
 SelectionMenuService? _selectionMenuService;
-Future<bool> _showSlashMenu(
+Future<bool> _showDotMenu(
   EditorState editorState,
   List<SelectionMenuItem> items, {
-  bool shouldInsertSlash = true,
+  bool shouldInsertDot = true,
   bool singleColumn = true,
   bool deleteKeywordsByDefault = false,
   SelectionMenuStyle style = SelectionMenuStyle.light,
-  Set<String> supportSlashMenuNodeTypes = _defaultSupportSlashMenuNodeTypes,
+  Set<String> supportDotMenuNodeTypes = _defaultSupportDotMenuNodeTypes,
 }) async {
   if (PlatformExtension.isMobile) {
     return false;
@@ -87,17 +87,17 @@ Future<bool> _showSlashMenu(
 
   // only enable in white-list nodes
   if (node == null ||
-      !_isSupportSlashMenuNode(node, supportSlashMenuNodeTypes)) {
+      !_isSupportDotMenuNode(node, supportDotMenuNodeTypes)) {
     return false;
   }
 
-  // insert the slash character
-  if (shouldInsertSlash) {
+  // insert the dot character
+  if (shouldInsertDot) {
     keepEditorFocusNotifier.increase();
-    await editorState.insertTextAtPosition('/', position: selection.start);
+    await editorState.insertTextAtPosition('.', position: selection.start);
   }
 
-  // show the slash menu
+  // show the dot menu
 
   final context = editorState.getNodeAtPath(selection.start.path)?.context;
   if (context != null && context.mounted) {
@@ -105,7 +105,7 @@ Future<bool> _showSlashMenu(
       context: context,
       editorState: editorState,
       selectionMenuItems: items,
-      deleteSlashByDefault: shouldInsertSlash,
+      deleteDotByDefault: shouldInsertDot,
       deleteKeywordsByDefault: deleteKeywordsByDefault,
       singleColumn: singleColumn,
       style: style,
@@ -117,7 +117,7 @@ Future<bool> _showSlashMenu(
     }
   }
 
-  if (shouldInsertSlash) {
+  if (shouldInsertDot) {
     WidgetsBinding.instance.addPostFrameCallback(
       (timeStamp) => keepEditorFocusNotifier.decrease(),
     );
@@ -126,7 +126,7 @@ Future<bool> _showSlashMenu(
   return true;
 }
 
-bool _isSupportSlashMenuNode(
+bool _isSupportDotMenuNode(
   Node node,
   Set<String> supportSlashMenuNodeWhiteList,
 ) {
@@ -137,7 +137,7 @@ bool _isSupportSlashMenuNode(
 
   // If node has a parent and level > 1, recursively check parent nodes
   if (node.level > 1 && node.parent != null) {
-    return _isSupportSlashMenuNode(
+    return _isSupportDotMenuNode(
       node.parent!,
       supportSlashMenuNodeWhiteList,
     );

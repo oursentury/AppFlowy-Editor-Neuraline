@@ -256,7 +256,7 @@ class MessageLookup extends MessageLookupByLibrary {
         "rowRemove": MessageLookupByLibrary.simpleMessage("Remove"),
         "rtl": MessageLookupByLibrary.simpleMessage("RTL"),
         "slashPlaceHolder": MessageLookupByLibrary.simpleMessage(
-            "Enter a / to insert a block, or start typing"),
+            "Enter .h1 to insert a header block, or start typing",),
         "strikethrough": MessageLookupByLibrary.simpleMessage("Strikethrough"),
         "table": MessageLookupByLibrary.simpleMessage("Table"),
         "text": MessageLookupByLibrary.simpleMessage("Text"),

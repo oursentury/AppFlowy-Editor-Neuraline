@@ -120,7 +120,7 @@ class SelectionMenu extends SelectionMenuService {
                       singleColumn: singleColumn,
                       items: selectionMenuItems
                         ..forEach((element) {
-                          element.deleteSlash = deleteSlashByDefault;
+                          element.deleteDot = deleteSlashByDefault;
                           element.deleteKeywords = deleteKeywordsByDefault;
                           element.onSelected = () {
                             dismiss();
@@ -136,7 +136,7 @@ class SelectionMenu extends SelectionMenuService {
                       onSelectionUpdate: () {
                         _selectionUpdateByInner = true;
                       },
-                      deleteSlashByDefault: deleteSlashByDefault,
+                      deleteDotByDefault: deleteSlashByDefault,
                     ),
                   ),
                 ),

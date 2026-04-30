@@ -115,7 +115,7 @@
   "rowDuplicate": "Duplicate",
   "colClear": "Clear Content",
   "rowClear": "Clear Content",
-  "slashPlaceHolder": "Enter a / to insert a block, or start typing",
+  "slashPlaceHolder": "Enter a . to insert a block, or start typing",
   "textAlignLeft": "Align Left",
   "textAlignCenter": "Align Center",
   "textAlignRight": "Align Right",

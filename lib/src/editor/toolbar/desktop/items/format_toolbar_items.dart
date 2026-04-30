@@ -49,7 +49,7 @@ class _FormatToolbarItem extends ToolbarItem {
             );
 
             final child = SVGIconItemWidget(
-              iconName: 'toolbar/$name',
+              icon: 'toolbar/$name',
               isHighlight: isHighlight,
               highlightColor: highlightColor,
               iconColor: iconColor,

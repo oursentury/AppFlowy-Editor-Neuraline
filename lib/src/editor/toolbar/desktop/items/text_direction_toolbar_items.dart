@@ -41,7 +41,7 @@ class _TextDirectionToolbarItem extends ToolbarItem {
               (n) => n.attributes[blockComponentTextDirection] == name,
             );
             final child = SVGIconItemWidget(
-              iconName: 'toolbar/$iconName',
+              icon: 'toolbar/$iconName',
               isHighlight: isHighlight,
               highlightColor: highlightColor,
               iconColor: iconColor,

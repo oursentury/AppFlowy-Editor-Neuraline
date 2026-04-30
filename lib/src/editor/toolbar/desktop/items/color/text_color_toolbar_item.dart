@@ -26,7 +26,7 @@ ToolbarItem buildTextColorItem({
       });
 
       final child = SVGIconItemWidget(
-        iconName: 'toolbar/text_color',
+        icon: 'toolbar/text_color',
         isHighlight: isHighlight,
         highlightColor: highlightColor,
         iconColor: iconColor,

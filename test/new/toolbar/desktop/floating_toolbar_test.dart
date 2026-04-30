@@ -91,10 +91,10 @@ void main() async {
 
       final floatingToolbar = find.byType(FloatingToolbarWidget);
       final bulletListItem = find.byWidgetPredicate(
-        (w) => w is SVGIconItemWidget && w.iconName == 'toolbar/bulleted_list',
+        (w) => w is SVGIconItemWidget && w.icon == 'toolbar/bulleted_list',
       );
       final numberListItem = find.byWidgetPredicate(
-        (w) => w is SVGIconItemWidget && w.iconName == 'toolbar/numbered_list',
+        (w) => w is SVGIconItemWidget && w.icon == 'toolbar/numbered_list',
       );
       expect(floatingToolbar, findsOneWidget);
       expect(bulletListItem, findsOneWidget);

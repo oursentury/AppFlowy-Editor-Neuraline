@@ -25,7 +25,7 @@ class _HeadingToolbarItem extends ToolbarItem {
                 node.type == 'heading' && node.attributes['level'] == level;
             final delta = (node.delta ?? Delta()).toJson();
             final child = SVGIconItemWidget(
-              iconName: 'toolbar/h$level',
+              icon: 'toolbar/h$level',
               isHighlight: isHighlight,
               highlightColor: highlightColor,
               iconColor: iconColor,

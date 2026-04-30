@@ -1201,7 +1201,7 @@ class AppFlowyEditorLocalizations {
     );
   }
 
-  /// `Enter a / to insert a block, or start typing`
+  /// "Enter .h1 to insert a header block, or start typing",`
   String get slashPlaceHolder {
     return Intl.message(
       'Type .h1 to insert a header block, or start typing',

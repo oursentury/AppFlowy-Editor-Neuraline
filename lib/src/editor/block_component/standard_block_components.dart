@@ -245,7 +245,7 @@ final List<CharacterShortcutEvent> standardCharacterShortcutEvents = [
   formatHyphenFilledBracketsToCheckedBox,
 
   // slash
-  slashCommand,
+  dotCommand,
 
   // divider
   convertMinusesToDivider,
